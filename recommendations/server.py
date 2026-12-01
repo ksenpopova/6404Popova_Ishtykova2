@@ -98,7 +98,7 @@ class RecommendationService(service.RecommendationServiceServicer):
 async def serve():
     address = os.getenv("RECOMMENDATION_GRPC_BIND", "127.0.0.1:50051")
     server = grpc.aio.server()
-    service.add_RecommendationServiceServicer_to_server(RecommendationService(), server)
+    service.add_RecommendationServiceServicer_to_server(service.RecommendationServiceServicer(), server)
     bound_port = server.add_insecure_port(address)
     await server.start()
     logger.info("RecommendationService listening on %s (port %d, pid %d)", address, bound_port, os.getpid())

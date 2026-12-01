@@ -7,3 +7,6 @@ bcrypt==5.0.0
 python-multipart==0.0.32
 grpcio==1.78.2
 grpcio-tools==1.78.2
+aio-pika==10.2.3
+websockets==17.4
+httpx==0.28.1

@@ -85,6 +85,20 @@ def get_recommendations(
     except grpc.RpcError as exc:
         code = exc.code()
         logger.warning("[%s] Recommend failed: %s", request_id, code)
+        if code == grpc.StatusCode.INVALID_ARGUMENT:
+            raise HTTPException(status_code=400, detail="Некорректные данные для сервиса рекомендаций") from exc
+        if code == grpc.StatusCode.UNAUTHENTICATED:
+            raise HTTPException(status_code=401, detail="Ошибка аутентификации в сервисе рекомендаций") from exc
+        if code == grpc.StatusCode.PERMISSION_DENIED:
+            raise HTTPException(status_code=403, detail="Доступ к сервису рекомендаций запрещён") from exc
+        if code == grpc.StatusCode.NOT_FOUND:
+            raise HTTPException(status_code=404, detail="Данные в сервисе рекомендаций не найдены") from exc
+        if code == grpc.StatusCode.ALREADY_EXISTS:
+            raise HTTPException(status_code=409, detail="Конфликт данных в сервисе рекомендаций") from exc
+        if code == grpc.StatusCode.RESOURCE_EXHAUSTED:
+            raise HTTPException(status_code=429, detail="Превышен лимит запросов к сервису рекомендаций") from exc
+        if code == grpc.StatusCode.UNIMPLEMENTED:
+            raise HTTPException(status_code=501, detail="Метод сервиса рекомендаций не реализован") from exc
         if code == grpc.StatusCode.UNAVAILABLE:
             raise HTTPException(status_code=503, detail="Сервис рекомендаций недоступен") from exc
         if code == grpc.StatusCode.DEADLINE_EXCEEDED:

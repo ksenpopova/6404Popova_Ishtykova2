@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import models, schemas
 from database import get_db
 from security import get_current_user, require_agent
+from notifications.events import enqueue_claim_event
 
 router = APIRouter()
 
@@ -40,6 +41,8 @@ def create_claim(claim: schemas.ClaimCreate, db: Session = Depends(get_db),
     )
 
     db.add(db_claim)
+    db.flush()
+    enqueue_claim_event(db, db_claim, "claim.created")
     db.commit()
     db.refresh(db_claim)
     return db_claim
@@ -136,10 +139,15 @@ def update_claim(claim_id: int, data: schemas.ClaimUpdate, db: Session = Depends
     if not claim:
         raise HTTPException(status_code=404, detail="Страховой случай не найден")
     changes = data.model_dump(exclude_unset=True)
+    if any(value is None for value in changes.values()):
+        raise HTTPException(status_code=422, detail="Поля изменения заявки не могут быть null")
+    previous_status_id = claim.status_id
     if "status_id" in changes and not db.get(models.ClaimStatus, changes["status_id"]):
         raise HTTPException(status_code=404, detail="Статус не найден")
     for key, value in changes.items():
         setattr(claim, key, value)
+    if claim.status_id != previous_status_id:
+        enqueue_claim_event(db, claim, "claim.status_changed")
     db.commit()
     db.refresh(claim)
     return claim
