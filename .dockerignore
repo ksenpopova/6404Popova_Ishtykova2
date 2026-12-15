@@ -1,0 +1,11 @@
+**
+!requirements.txt
+!*.py
+!routers/
+!recommendations/
+!notifications/
+!scripts/
+scripts/*
+!scripts/lr5_demo.py
+**/__pycache__/
+**/*.pyc
