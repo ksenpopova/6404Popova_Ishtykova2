@@ -13,7 +13,7 @@ from websockets.exceptions import ConnectionClosed
 
 from notifications.broker import connect, topology
 from notifications.codec import MAX_SIZE, decode, ws_decode, ws_encode
-from notifications.events import ClaimEvent
+from notifications.message import ClaimEvent
 from notifications.storage import Inbox
 
 logger = logging.getLogger("notifications")
@@ -34,7 +34,7 @@ async def consume_forever(inbox):
                 await channel.set_qos(prefetch_count=10)
                 _, queue = await topology(channel)
                 logger.info("CONSUME subscribed queue=%s no_ack=False prefetch=10", queue.name)
-                async with queue.iterator(no_ack=False, exclusive=False) as messages:
+                async with queue.iterator(exclusive=False) as messages:
                     async for message in messages:
                         try:
                             event = ClaimEvent.model_validate(decode(message.body, message.content_type))
@@ -46,7 +46,13 @@ async def consume_forever(inbox):
                             continue
                         # Ошибка диска выйдет из цикла и закроет connection: unacked вернутся в очередь.
                         inbox.save(event.model_dump())
+                        if os.getenv("DEMO_REDELIVERY") == "1":
+                            if not message.redelivered:
+                                raise RuntimeError("Демонстрация повторной доставки")
+                            await asyncio.sleep(10)
                         await message.ack()
+                        print(f"[CONSUMER] Сообщение {event.event_id} ПРИНЯТО и ОБРАБОТАНО (ACK отправлен в RabbitMQ)",
+                              flush=True)
                         logger.info("CONSUME saved+ACK event=%s recipient=%s redelivered=%s",
                                     event.event_id, event.recipient, message.redelivered)
         except asyncio.CancelledError:

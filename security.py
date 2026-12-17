@@ -13,7 +13,7 @@ import models
 
 SECRET_KEY = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(32)
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+ACCESS_TOKEN_EXPIRE_MINUTES = 360
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 

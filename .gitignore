@@ -10,3 +10,6 @@ README.md
 .postman
 postman
 .local/
+.env
+erl_crash.dump
+ЛР5_теория_и_демонстрация.md

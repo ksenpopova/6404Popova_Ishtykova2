@@ -2,28 +2,16 @@
 
 import logging
 from datetime import datetime, timezone
-from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Column, DateTime, Integer, JSON, String, select
 from sqlalchemy.orm import Session
 
 import models
 from database import Base
+from notifications.message import ClaimEvent
 
 logger = logging.getLogger("uvicorn.error").getChild("events")
-
-
-class ClaimEvent(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    event_id: str = Field(pattern=r"^[0-9a-f]{32}$")
-    event_type: Literal["claim.created", "claim.status_changed"]
-    recipient: str = Field(min_length=1, max_length=255)
-    claim_id: int = Field(gt=0)
-    contract_id: int = Field(gt=0)
-    status: str = Field(min_length=1, max_length=255)
-    occurred_at: str
 
 
 class OutboxEvent(Base):

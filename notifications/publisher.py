@@ -44,6 +44,7 @@ async def publish_forever():
                                 type=routing_key, delivery_mode=aio_pika.DeliveryMode.PERSISTENT,
                             ), routing_key=routing_key, mandatory=True, timeout=5,
                         )
+                        print(f"[PUBLISHER] RabbitMQ ПРИНЯЛ сообщение {event_id} ",flush=True)
                         # При сбое между confirm и этой записью возможен повтор с тем же event_id.
                         await asyncio.to_thread(mark_published, event_id)
                         logger.info("PUBLISH confirmed event=%s key=%s format=%s bytes=%d",
