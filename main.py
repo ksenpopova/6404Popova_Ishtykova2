@@ -1,3 +1,7 @@
+import asyncio
+import os
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -5,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from database import engine
 import models
 from recommendations.client import recommendation_lifespan
+from notifications.publisher import publish_forever
 
 # Импорт всех роутеров
 from routers import auth, clients, claims, agents, contracts, products, properties, recommendations
@@ -13,11 +18,24 @@ from routers import auth, clients, claims, agents, contracts, products, properti
 models.Base.metadata.create_all(bind=engine)
 
 # Инициализация приложения с настройками для Swagger-документации
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if not os.getenv("JWT_SECRET_KEY"):
+        raise RuntimeError("Для ЛР4 задайте общий JWT_SECRET_KEY для API и Notification Service")
+    async with recommendation_lifespan(app):
+        publisher = asyncio.create_task(publish_forever())
+        try:
+            yield
+        finally:
+            publisher.cancel()
+            await asyncio.gather(publisher, return_exceptions=True)
+
+
 app = FastAPI(
     title="Insurance System API",
     description="REST API для управления распределенной системой страховой компании",
     version="1.0.0",
-    lifespan=recommendation_lifespan,
+    lifespan=lifespan,
 )
 
 # Настройка CORS
