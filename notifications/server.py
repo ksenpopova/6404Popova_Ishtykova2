@@ -13,7 +13,7 @@ from websockets.exceptions import ConnectionClosed
 
 from notifications.broker import connect, topology
 from notifications.codec import MAX_SIZE, decode, ws_decode, ws_encode
-from notifications.events import ClaimEvent
+from notifications.message import ClaimEvent
 from notifications.storage import Inbox
 
 logger = logging.getLogger("notifications")

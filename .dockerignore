@@ -1,5 +1,7 @@
 **
-!requirements.txt
+!requirements-api.txt
+!requirements-grpc.txt
+!requirements-notifications.txt
 !*.py
 !routers/
 !recommendations/
